@@ -153,5 +153,5 @@
     window.setTimeout(() => el.remove(), 3000);
   };
 
-  window.Hogario = { read, write, toast, url: sitePath };
+  window.Hogario = { read, write, toast, url: sitePath, route: sitePath };
 })();
