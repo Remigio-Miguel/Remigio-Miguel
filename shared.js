@@ -1,140 +1,135 @@
-
 (() => {
-  const isGitHubPages = window.location.hostname.includes("github.io");
-  const repoPrefix = isGitHubPages ? "/Remigio-Miguel" : "";
+  const routes = [
+    "/buscar-servicio",
+    "/calificar",
+    "/mi-perfil",
+    "/mis-solicitudes",
+    "/perfil-tecnico",
+    "/reservar",
+    "/resultados",
+    "/servicios",
+  ];
 
-  // Generador de rutas
-  const route = (path = "") => {
-    const cleanPath = path.replace(/^\/+|\/+$/g, "");
+  const basePath = (() => {
+    const cleanPathname = window.location.pathname
+      .replace(/\/index\.html$/, "/")
+      .replace(/\/+$/, "");
 
-    return cleanPath
-      ? `${repoPrefix}/${cleanPath}/index.html`
-      : `${repoPrefix}/index.html`;
-  };
+    const matchedRoute = routes.find((item) => cleanPathname.endsWith(item));
+    return matchedRoute
+      ? cleanPathname.slice(0, -matchedRoute.length).replace(/\/+$/, "")
+      : cleanPathname;
+  })();
+
+  const sitePath = (path) =>
+    `${basePath}${path.startsWith("/") ? path : `/${path}`}`;
 
   const primary = [
-    ["Inicio", route()],
-    ["Servicios", route("servicios")],
-    ["Buscar servicio", route("buscar-servicio")],
+    ["Inicio", "/"],
+    ["Servicios", "/servicios/"],
+    ["Buscar servicio", "/buscar-servicio/"],
   ];
 
   const account = [
-    ["Mis solicitudes", route("mis-solicitudes")],
-    ["Mi perfil", route("mi-perfil")],
+    ["Mis solicitudes", "/mis-solicitudes/"],
+    ["Mi perfil", "/mi-perfil/"],
   ];
 
   const footerGroups = [
-    ["Explorar", primary],
-    ["Mi cuenta", account],
+    [
+      "Explorar",
+      [
+        ["Inicio", "/"],
+        ["Servicios", "/servicios/"],
+        ["Buscar servicio", "/buscar-servicio/"],
+      ],
+    ],
+    [
+      "Mi cuenta",
+      [
+        ["Mis solicitudes", "/mis-solicitudes/"],
+        ["Mi perfil", "/mi-perfil/"],
+      ],
+    ],
   ];
 
-  // Detectar página actual
-  const currentPath = window.location.pathname.replace(/\/+$/, "");
+  const pathname =
+    window.location.pathname
+      .slice(basePath.length)
+      .replace(/\/index\.html$/, "/")
+      .replace(/\/+$/, "") || "/";
 
   const navLink = ([label, href]) => {
-    const normalizedHref = href.replace(/\/index\.html$/, "");
-    const isActive =
-      currentPath === normalizedHref ||
-      currentPath === `${normalizedHref}/index.html`;
-
-    return `<a href="${href}"${isActive ? ' aria-current="page"' : ""}>${label}</a>`;
+    const normalizedHref = href.replace(/\/+$/, "") || "/";
+    const isActive = pathname === normalizedHref;
+    return `<a href="${sitePath(href)}"${
+      isActive ? ' aria-current="page"' : ""
+    }>${label}</a>`;
   };
 
-  // HEADER
-  const header = document.querySelector("[data-site-header]");
+  document
+    .querySelectorAll("[href^='/'], [src^='/'], [action^='/']")
+    .forEach((element) => {
+      for (const attribute of ["href", "src", "action"]) {
+        const value = element.getAttribute(attribute);
+        if (value?.startsWith("/") && !value.startsWith("//")) {
+          element.setAttribute(attribute, sitePath(value));
+        }
+      }
+    });
 
+  const header = document.querySelector("[data-site-header]");
   if (header) {
     header.className = "site-header";
-
     header.innerHTML = `
       <div class="header-main">
-
-        <a class="brand" href="${route()}" aria-label="Tecnicos YA, inicio">
-
-          <img
-            src="${repoPrefix}/logo.png"
-            alt="Logo Tecnicos YA"
-            class="brand-logo"
-            style="width: 38px; height: 38px; object-fit: cover; border-radius: 8px;"
-          >
-
-          <span>
-            <span class="brand-name">
-              Tecnicos YA<span style="color:var(--teal)">.</span>
-            </span>
-
-            <span class="brand-caption">
-              marketplace de servicios
-            </span>
-          </span>
-
+        <a class="brand" href="${sitePath("/")}" aria-label="Tecnicos YA, inicio">
+          <!-- Aquí cargamos tu propia imagen con medidas adaptadas -->
+          <img src="${sitePath("/logo.png")}" alt="Logo Tecnicos YA" class="brand-logo">
         </a>
-
         <nav class="main-nav" aria-label="Navegación principal">
           ${primary.map(navLink).join("")}
         </nav>
-
         <div class="header-actions">
-
-          <a class="header-login" href="${route("mis-solicitudes")}">
-            Mis solicitudes
-          </a>
-
-          <a class="header-tech" href="${route("mi-perfil")}">
-            Mi perfil
-          </a>
-
+          <a class="header-login" href="${sitePath("/mis-solicitudes/index.html")}">Mis solicitudes</a>
+          <a class="header-tech" href="${sitePath("/mi-perfil/index.html")}">Mi perfil</a>
         </div>
-
       </div>
-
       <nav class="mobile-nav" aria-label="Navegación móvil">
         ${[...primary, ...account].map(navLink).join("")}
       </nav>
     `;
   }
 
-  // FOOTER
   const footer = document.querySelector("[data-site-footer]");
-
   if (footer) {
     footer.className = "site-footer";
-
     footer.innerHTML = `
       <div class="container">
-
         <div class="footer-grid">
-
-          ${footerGroups.map(([title, links]) => `
+          ${footerGroups
+            .map(
+              ([title, links]) => `
             <section class="footer-group">
               <h2>${title}</h2>
-
-              ${links.map(([label, href]) =>
-                `<a href="${href}">${label}</a>`
-              ).join("")}
-
+              ${links
+                .map(([label, href]) => `<a href="${sitePath(href)}">${label}</a>`)
+                .join("")}
             </section>
-          `).join("")}
-
+          `
+            )
+            .join("")}
         </div>
-
         <div class="footer-bottom">
-
-          <span>
-            Tecnicos YA · Marketplace para el hogar · Lima
-          </span>
-
+          <span>Tecnicos YA · Marketplace para el hogar · Lima</span>
           <div class="footer-legal">
             <span>Prototipo académico · Lima</span>
           </div>
-
         </div>
-
       </div>
     `;
   }
 
-  // LOCAL STORAGE
   const read = (key, fallback = null) => {
     try {
       const value = localStorage.getItem(key);
@@ -144,31 +139,19 @@
     }
   };
 
-  const write = (key, value) => {
+  const write = (key, value) =>
     localStorage.setItem(key, JSON.stringify(value));
-  };
 
-  // NOTIFICACIONES
   const toast = (message) => {
     const previous = document.querySelector(".toast-message");
     previous?.remove();
-
     const el = document.createElement("div");
     el.className = "toast-message";
     el.setAttribute("role", "status");
     el.textContent = message;
-
     document.body.append(el);
-
     window.setTimeout(() => el.remove(), 3000);
   };
 
-  // FUNCIONES GLOBALES
-  window.Hogario = {
-    read,
-    write,
-    toast,
-    route,
-  };
-
+  window.Hogario = { read, write, toast, url: sitePath };
 })();
