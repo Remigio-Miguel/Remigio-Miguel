@@ -49,5 +49,4 @@ form?.addEventListener("submit", (event) => {
   );
 
   window.location.href =
-    `${window.Hogario.route("resultados")}?${new URLSearchParams(data).toString()}`;
-});
+    `${window.Hogario.url("/resultados/")}?${new URLSearchParams(data).toString()}`;});
